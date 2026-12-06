@@ -167,6 +167,14 @@ public sealed class LibraryStatisticsService
         return result.LanguageFiles.First(item => item.ReviewKey.Equals(reviewKey, StringComparison.Ordinal));
     }
 
+    /// <summary>Inspects an indexed MKV for unidentified embedded tracks.</summary>
+    public Task<MkvLanguageInspection>? InspectMkvLanguages(string reviewKey, CancellationToken cancellationToken)
+    {
+        MediaLanguageDetail? file = _store.Load()?.LanguageFiles.FirstOrDefault(item =>
+            item.ReviewKey.Equals(reviewKey, StringComparison.Ordinal));
+        return file is null ? null : MkvLanguageInspector.InspectAsync(file.Path, cancellationToken);
+    }
+
     /// <summary>Changes the explicit review state for several exact per-file language sets.</summary>
     public IReadOnlyList<MediaLanguageDetail>? SetLanguageReviews(LanguageReviewBatchRequest request)
     {

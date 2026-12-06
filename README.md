@@ -45,6 +45,11 @@ recommendation, discovery, Arr/Seerr or web-client modification features.
   the inferred original language as the normal combination and dedicated expandable
   views for single or unidentified languages.
 - Russian-only and Russian plus any additional language are also treated as standard.
+- For an MKV with unidentified embedded audio or subtitles, **Fix MKV language** runs
+  `mkvmerge -J` in the Jellyfin container, shows its track IDs, and generates a command
+  with the full source and output paths. German, English and Russian are first in the
+  language picker. The command creates a new file and is never run automatically;
+  MKVToolNix must be installed in the container and the media path must be accessible.
 - A separate resolution-availability audit for titles without a 1080p version, with
   4K-only, 1080p-only, 720p-only, lower-quality, unknown and mixed-quality filters.
 - Closed-by-default language, resolution, series, season and collection groups, with

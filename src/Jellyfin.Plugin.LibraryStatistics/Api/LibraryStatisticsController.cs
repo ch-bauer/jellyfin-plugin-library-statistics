@@ -1,4 +1,5 @@
 using System.Net.Mime;
+using System.Text.Json;
 using Jellyfin.Plugin.LibraryStatistics.Models;
 using Jellyfin.Plugin.LibraryStatistics.Services;
 using Microsoft.AspNetCore.Authorization;
@@ -103,6 +104,24 @@ public sealed class LibraryStatisticsController : ControllerBase
     {
         MediaLanguageDetail? file = _statisticsService.SetLanguageReview(reviewKey, request);
         return file is null ? NotFound() : Ok(file);
+    }
+
+    /// <summary>Uses mkvmerge to identify unidentified tracks in one indexed MKV.</summary>
+    [HttpGet("Languages/{reviewKey}/MkvTracks")]
+    [ProducesResponseType(typeof(MkvLanguageInspection), StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    public async Task<ActionResult<MkvLanguageInspection>> GetMkvTracks(string reviewKey, CancellationToken cancellationToken)
+    {
+        Task<MkvLanguageInspection>? inspection = _statisticsService.InspectMkvLanguages(reviewKey, cancellationToken);
+        if (inspection is null) return NotFound();
+        try
+        {
+            return Ok(await inspection.ConfigureAwait(false));
+        }
+        catch (Exception ex) when (ex is InvalidOperationException or ArgumentException or FileNotFoundException or JsonException)
+        {
+            return BadRequest(new { Error = ex.Message });
+        }
     }
 
     /// <summary>Marks several exact per-file language sets as allowed or unreviewed.</summary>

@@ -9,6 +9,14 @@
     "imageUrl": "https://raw.githubusercontent.com/ch-bauer/jellyfin-plugin-library-statistics/main/images/icon.png",
     "versions": [
       {
+        "version": "1.3.0.18",
+        "changelog": "Adds MKV language correction previews using mkvmerge track identification and full file paths.",
+        "targetAbi": "10.11.11.0",
+        "sourceUrl": "https://github.com/ch-bauer/jellyfin-plugin-library-statistics/releases/download/v1.3.0.18/library-statistics_1.3.0.18.zip",
+        "checksum": "957e58b7c7c6e7b4c424cf890f8d95d9",
+        "timestamp": "2026-12-06T00:00:00Z"
+      },
+      {
         "version": "1.3.0.17",
         "changelog": "Keeps audit groups open after review, adds folder-root and selected-item batch actions, and makes every group approval reversible.",
         "targetAbi": "10.11.11.0",
