@@ -13,7 +13,7 @@
         "changelog": "Adds whole-season and whole-series MKV language scans and batch command generation.",
         "targetAbi": "10.11.11.0",
         "sourceUrl": "https://github.com/ch-bauer/jellyfin-plugin-library-statistics/releases/download/v1.3.0.19/library-statistics_1.3.0.19.zip",
-        "checksum": "aec284ff6aa35af9b345dfc405e0b647",
+        "checksum": "c3042086f49125b1c2b122b93729e856",
         "timestamp": "2026-12-06T00:00:00Z"
       },
       {
