@@ -13,7 +13,7 @@
         "changelog": "Adds MKV language correction previews using mkvmerge track identification and full file paths.",
         "targetAbi": "10.11.11.0",
         "sourceUrl": "https://github.com/ch-bauer/jellyfin-plugin-library-statistics/releases/download/v1.3.0.18/library-statistics_1.3.0.18.zip",
-        "checksum": "957e58b7c7c6e7b4c424cf890f8d95d9",
+        "checksum": "27e0a24a5902df0be5b3e3f3a73ce80b",
         "timestamp": "2026-12-06T00:00:00Z"
       },
       {
