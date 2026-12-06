@@ -24,6 +24,9 @@ jobs:
       - name: Test
         run: dotnet test Jellyfin.Plugin.LibraryStatistics.slnx -c Release --no-build
 
+      - name: Test language batch UI
+        run: node --test tests/language-batch-ui.test.js
+
       - name: Publish package contents
         run: dotnet publish src/Jellyfin.Plugin.LibraryStatistics -c Release --no-build -o publish
 
