@@ -13,7 +13,7 @@
         "changelog": "Writes corrected MKVs under a language-fixed subfolder with the original filenames.",
         "targetAbi": "10.11.11.0",
         "sourceUrl": "https://github.com/ch-bauer/jellyfin-plugin-library-statistics/releases/download/v1.3.0.20/library-statistics_1.3.0.20.zip",
-        "checksum": "9f91620a6579cf428fcc48bc31e84451",
+        "checksum": "b783c0b52b945bdb569867d2a0ba4611",
         "timestamp": "2026-12-08T00:00:00Z"
       },
       {
