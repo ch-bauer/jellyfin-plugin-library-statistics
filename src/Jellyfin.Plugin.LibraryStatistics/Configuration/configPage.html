@@ -91,24 +91,32 @@ function scanMkvBatch(reviewKey,scope){
  var files=members.filter(function(file){return /\.mkv$/i.test(String(pick(file,'Path')||''));})
   .sort(function(a,b){return String(pick(a,'Path')).localeCompare(String(pick(b,'Path')));});
  var title=scope==='season'?pick(anchor,'AuditGroupTitle'):pick(anchor,'AuditParentGroupTitle');
- var panel=page().querySelector('#mkvBatchPanel'),run=++mkvBatchRun,scans=[],errors=[],index=0;
+ var panel=page().querySelector('#mkvBatchPanel'),run=++mkvBatchRun,scans=new Array(files.length),errors=[],index=0,active=0,completed=0;
  mkvBatchLast={Key:pick(anchor,'ReviewKey'),Scope:scope};
  panel.hidden=false;
  panel.innerHTML=mkvBatchHeader(title,'Scanning all '+files.length+' indexed MKVs in this '+scope+'; '+(members.length-files.length)+' non-MKV episodes skipped.')+
   '<div class="ls-mkv-batch-progress" role="status">Preparing mkvmerge track scan...</div>';
  panel.scrollIntoView({block:'nearest'});
  if(!files.length){panel.querySelector('.ls-mkv-batch-progress').textContent='No indexed MKV files found in this '+scope+'.';return;}
- function next(){
+ function launch(){
   if(run!==mkvBatchRun)return;
-  if(index===files.length){renderMkvBatch(panel,title,scope,files.length,scans,errors,members.length-files.length);return;}
-  var file=files[index++];
-  panel.querySelector('.ls-mkv-batch-progress').textContent='Inspecting '+index+' of '+files.length+': '+pick(file,'Title');
-  api('Languages/'+encodeURIComponent(pick(file,'ReviewKey'))+'/MkvTracks').then(
-   function(data){scans.push({Title:pick(file,'Title'),Data:data});},
-   function(error){errors.push({Title:pick(file,'Title'),Path:pick(file,'Path'),Message:error&&error.responseJSON&&pick(error.responseJSON,'Error')||'Could not inspect this file.'});}
-  ).then(next);
+  while(active<3&&index<files.length){
+   let slot=index++,file=files[slot];
+   active++;
+   api('Languages/'+encodeURIComponent(pick(file,'ReviewKey'))+'/MkvTracks').then(
+    function(data){scans[slot]={Title:pick(file,'Title'),Data:data};},
+    function(error){errors.push({Title:pick(file,'Title'),Path:pick(file,'Path'),Message:error&&error.responseJSON&&pick(error.responseJSON,'Error')||'Could not inspect this file.'});}
+   ).then(function(){
+    active--;completed++;
+    if(run!==mkvBatchRun)return;
+    if(completed===files.length){renderMkvBatch(panel,title,scope,files.length,scans.filter(Boolean),errors,members.length-files.length);return;}
+    panel.querySelector('.ls-mkv-batch-progress').textContent='Inspected '+completed+' of '+files.length+' MKVs; up to 3 at a time.';
+    launch();
+   });
+  }
  }
- next();
+ panel.querySelector('.ls-mkv-batch-progress').textContent='Inspecting '+files.length+' MKVs, up to 3 at a time...';
+ launch();
 }
 function renderMkvBatch(panel,title,scope,total,scans,errors,skipped){if(errors.length){panel.innerHTML=mkvBatchHeader(title,total+' MKVs checked; '+errors.length+' failed; '+skipped+' non-MKV episodes skipped. No full '+scope+' command was generated.')+'<div class="ls-mkv-path">Fix access or mkvmerge errors, then scan again.</div>'+errors.map(function(error){return'<div class="ls-mkv-batch-error"><strong>'+esc(error.Title)+'</strong><code class="ls-path">'+esc(error.Path)+'</code><span>'+esc(error.Message)+'</span></div>';}).join('')+'<button class="ls-action mkv-batch-retry" type="button">Scan again</button>';return;}var affected=scans.filter(function(scan){return list(pick(scan.Data,'Tracks')).length>0;}),trackCount=affected.reduce(function(total,scan){return total+list(pick(scan.Data,'Tracks')).length;},0),options=mkvBatchOptions(true),defaultOptions=mkvBatchOptions(false);panel.innerHTML=mkvBatchHeader(title,total+' MKVs scanned with mkvmerge -J; '+trackCount+' unidentified tracks in '+affected.length+' files; '+skipped+' non-MKV episodes skipped.')+(trackCount?'<div class="ls-mkv-batch-defaults"><label>Set all audio<select class="mkv-batch-default" data-type="Audio">'+defaultOptions+'</select></label><label>Set all subtitles<select class="mkv-batch-default" data-type="Subtitle">'+defaultOptions+'</select></label></div>'+affected.map(function(scan){var data=scan.Data;return'<details class="ls-mkv-batch-file" data-path="'+esc(pick(data,'Path'))+'" data-output-directory="'+esc(pick(data,'OutputDirectory'))+'" data-output-path="'+esc(pick(data,'OutputPath'))+'"><summary>'+esc(scan.Title)+' · '+list(pick(data,'Tracks')).length+' '+(list(pick(data,'Tracks')).length===1?'track':'tracks')+'</summary><code class="ls-path">'+esc(pick(data,'Path'))+'</code>'+list(pick(data,'Tracks')).map(function(track){return'<div class="ls-mkv-fix-row"><label>Track '+esc(pick(track,'Id'))+' · '+esc(pick(track,'Type'))+' · '+esc(pick(track,'Codec'))+(pick(track,'Name')?' · '+esc(pick(track,'Name')):'')+'<select class="mkv-track-language" data-track-id="'+esc(pick(track,'Id'))+'" data-type="'+esc(pick(track,'Type'))+'">'+options+'</select><input class="mkv-other-code" type="text" placeholder="Language code, e.g. pt-BR" aria-label="Other language code" hidden></label></div>';}).join('')+'</details>';}).join('')+'<div class="ls-mkv-batch-progress" role="status"></div><textarea class="ls-mkv-command" readonly aria-label="Commands for this '+esc(scope)+'" placeholder="Assign every unidentified track before copying the commands."></textarea><button class="ls-action mkv-batch-copy" type="button" disabled>Copy all commands</button><div class="ls-mkv-path">Run these commands where the full Linux paths are accessible. Each creates a new MKV; verify the new files before replacing originals.</div>':'<div class="ls-mkv-path">No unidentified embedded audio or subtitle tracks found. No commands are needed.</div>');if(trackCount)renderMkvBatchCommands(panel);}
 function renderMkvBatchCommands(panel){var files=[].slice.call(panel.querySelectorAll('.ls-mkv-batch-file')),missing=0,invalid=false,commands=[];files.forEach(function(file){var options=[].slice.call(file.querySelectorAll('.mkv-track-language')).map(function(select){var custom=select.parentElement.querySelector('.mkv-other-code');custom.hidden=select.value!=='other';var code=select.value==='other'?custom.value.trim():select.value;if(!code)missing++;if(code&&!/^[a-z]{2,3}(?:-[a-z0-9]{2,8})*$/i.test(code))invalid=true;return code?'--language '+select.dataset.trackId+':'+code:'';}).filter(Boolean);if(options.length)commands.push(mkvmergeCommand(file.dataset.path,file.dataset.outputDirectory,file.dataset.outputPath,options));});var command=panel.querySelector('.ls-mkv-command');command.value=missing||invalid?'':'set -e\n'+commands.join('\n');panel.querySelector('.mkv-batch-copy').disabled=!command.value;panel.querySelector('.ls-mkv-batch-progress').textContent=invalid?'Enter a valid language code.':missing?missing+' tracks still need a language.':commands.length+' complete commands ready.';}

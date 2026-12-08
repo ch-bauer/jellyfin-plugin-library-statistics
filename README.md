@@ -56,7 +56,8 @@ recommendation, discovery, Arr/Seerr or web-client modification features.
   the command for copying on Jellyfin pages served over HTTP.
 - **Scan season MKVs** and **Scan series MKVs** inspect every indexed MKV in that scope,
   including episodes hidden by language filters. Non-MKV episodes are reported and
-  skipped. After all MKVs have been inspected, set a language for every unidentified
+  skipped. At most three MKVs are inspected at a time. After all files have been
+  inspected, set a language for every unidentified
   track using the bulk audio/subtitle selectors or per-file choices, then copy the
   full-path commands. Each command creates its source folder's `language-fixed`
   subfolder and keeps the original filename. If any file cannot be inspected, the

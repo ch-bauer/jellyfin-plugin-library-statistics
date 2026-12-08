@@ -64,27 +64,30 @@ test('season zero and whole-series scans use all indexed episodes regardless of 
         { ReviewKey: 'a', Path: '/media/Series/Show/Season 00/01.mkv', MediaType: 'Episode', AuditGroupKey: 'season:show:0', AuditParentGroupKey: 'series:show', AudioLanguages: ['und'] },
         { ReviewKey: 'b', Path: '/media/Series/Show/Season 00/02.mkv', MediaType: 'Episode', AuditGroupKey: 'season:show:0', AuditParentGroupKey: 'series:show', AudioLanguages: ['de'] },
         { ReviewKey: 'c', Path: '/media/Series/Show/Season 01/01.mkv', MediaType: 'Episode', AuditGroupKey: 'season:show:1', AuditParentGroupKey: 'series:show', AudioLanguages: ['ru'] },
+        { ReviewKey: 'f', Path: '/media/Series/Show/Season 01/02.mkv', MediaType: 'Episode', AuditGroupKey: 'season:show:1', AuditParentGroupKey: 'series:show', AudioLanguages: ['en'] },
         { ReviewKey: 'd', Path: '/media/Series/Other/Season 00/01.mkv', MediaType: 'Episode', AuditGroupKey: 'season:other:0', AuditParentGroupKey: 'series:other' },
         { ReviewKey: 'e', Path: '/media/Series/Show/Season 00/03.mp4', MediaType: 'Episode', AuditGroupKey: 'season:show:0', AuditParentGroupKey: 'series:show' }
     ];
     api.setResult({ LanguageFiles: records });
     assert.deepEqual(Array.from(api.mkvGroupEpisodes(records[0], 'season'), (item) => item.ReviewKey), ['a', 'b', 'e']);
-    assert.deepEqual(Array.from(api.mkvGroupEpisodes(records[0], 'series'), (item) => item.ReviewKey), ['a', 'b', 'c', 'e']);
+    assert.deepEqual(Array.from(api.mkvGroupEpisodes(records[0], 'series'), (item) => item.ReviewKey), ['a', 'b', 'c', 'f', 'e']);
 
     let rendered;
     api.setRenderer((...args) => { rendered = args; });
-    for (const key of ['a', 'b', 'c']) pending.set(key, deferred());
+    for (const key of ['a', 'b', 'c', 'f']) pending.set(key, deferred());
     api.scanMkvBatch('a', 'series');
-    assert.deepEqual(calls, ['a']);
+    assert.deepEqual(calls, ['a', 'b', 'c']);
     assert.equal(rendered, undefined);
 
-    for (const key of ['a', 'b', 'c']) {
+    for (const key of ['b', 'f', 'c', 'a']) {
         pending.get(key).resolve({ Path: records.find((item) => item.ReviewKey === key).Path, Tracks: [] });
         await new Promise(setImmediate);
+        if (key === 'b') assert.deepEqual(calls, ['a', 'b', 'c', 'f']);
+        if (key !== 'a') assert.equal(rendered, undefined);
     }
-    assert.deepEqual(calls, ['a', 'b', 'c']);
-    assert.equal(rendered[3], 3);
-    assert.equal(rendered[4].length, 3);
+    assert.deepEqual(calls, ['a', 'b', 'c', 'f']);
+    assert.equal(rendered[3], 4);
+    assert.deepEqual(Array.from(rendered[4], (scan) => scan.Data.Path), ['a', 'b', 'c', 'f'].map((key) => records.find((item) => item.ReviewKey === key).Path));
     assert.equal(rendered[5].length, 0);
     assert.equal(rendered[6], 1);
     assert.equal(panel.hidden, false);
