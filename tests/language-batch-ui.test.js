@@ -15,6 +15,7 @@ globalThis.batchTest = {
   scanMkvBatch: scanMkvBatch,
   renderMkvBatchCommands: renderMkvBatchCommands,
   mkvmergeCommand: mkvmergeCommand,
+  copyMkvCommand: copyMkvCommand,
   shellQuote: shellQuote
 };
 })();`);
@@ -31,6 +32,7 @@ function setup() {
     const panel = { hidden: true, innerHTML: '', addEventListener() {}, scrollIntoView() {}, querySelector() { return progress; } };
     const generic = {
         dataset: {},
+        style: {},
         classList: { toggle() {} },
         addEventListener() {},
         querySelector() { return this; },
@@ -53,7 +55,7 @@ function setup() {
         }
     };
     vm.runInNewContext(source, context, { filename: 'configPage.html' });
-    return { api: context.batchTest, calls, panel, pending };
+    return { api: context.batchTest, calls, panel, pending, context };
 }
 
 test('season zero and whole-series scans use all indexed episodes regardless of language sets', async () => {
@@ -121,8 +123,41 @@ test('batch commands use mkvmerge track IDs and full quoted paths', () => {
     ].join('\n'));
     assert.equal(copy.disabled, false);
     assert.equal(progress.textContent, '2 complete commands ready.');
+    assert.equal(command.value.includes('\\\n'), false);
     assert.equal(api.mkvmergeCommand('/media/film.mkv', '/media/language-fixed', '/media/language-fixed/film.mkv', ['--language 1:en']),
         "mkdir -p '/media/language-fixed' && test ! -e '/media/language-fixed/film.mkv' && mkvmerge -o '/media/language-fixed/film.mkv' --language 1:en '/media/film.mkv'");
+});
+
+test('copy command works without the secure clipboard API', async () => {
+    const { api, context } = setup();
+    const value = 'set -e\nmkdir -p \'/media/language-fixed\'';
+    let selected = false;
+    const textarea = {
+        value,
+        focus() {},
+        select() { selected = true; },
+        setSelectionRange(start, end) { assert.deepEqual([start, end], [0, value.length]); }
+    };
+    const button = { textContent: 'Copy all commands' };
+    context.document.execCommand = (command) => {
+        assert.equal(command, 'copy');
+        assert.equal(selected, true);
+        return true;
+    };
+    assert.equal(await api.copyMkvCommand(button, textarea), true);
+    assert.equal(button.textContent, 'Copied');
+});
+
+test('failed secure clipboard falls back to selected text', async () => {
+    const { api, context } = setup();
+    context.navigator = { clipboard: { writeText() { return Promise.reject(new Error('Denied')); } } };
+    context.document.execCommand = () => false;
+    let selected = false;
+    const textarea = { value: 'command', focus() {}, select() { selected = true; }, setSelectionRange() {} };
+    const button = { textContent: 'Copy command' };
+    assert.equal(await api.copyMkvCommand(button, textarea), false);
+    assert.equal(selected, true);
+    assert.equal(button.textContent, 'Press Ctrl+C');
 });
 
 test('a failed file inspection keeps the full-season command unavailable', async () => {

@@ -1,6 +1,6 @@
 {
   "category": "General",
-  "changelog": "Writes corrected MKVs under a language-fixed subfolder with the original filenames.",
+  "changelog": "Fixes MKV command copying on HTTP Jellyfin pages with a clipboard fallback.",
   "description": "Scan selected Jellyfin libraries, inspect storage, languages, formats and trends, browse the latest or largest titles, and compare duplicate versions with paths and MediaInfo.",
   "guid": "102f0695-0752-4348-95ac-01f2825db6cb",
   "name": "Library Statistics",
@@ -8,7 +8,7 @@
   "owner": "Christian",
   "targetAbi": "10.11.11.0",
   "timestamp": "2026-12-08T00:00:00.000Z",
-  "version": "1.3.0.20",
+  "version": "1.3.0.21",
   "status": "Active",
   "autoUpdate": false
 }

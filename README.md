@@ -52,6 +52,8 @@ recommendation, discovery, Arr/Seerr or web-client modification features.
   MKVToolNix must be installed in the container and the media path must be accessible.
   The command creates a `language-fixed` subfolder beside the source MKV and writes
   the new MKV there with the original filename. It stops if that output already exists.
+  The Copy button uses the browser clipboard when available and falls back to selecting
+  the command for copying on Jellyfin pages served over HTTP.
 - **Scan season MKVs** and **Scan series MKVs** inspect every indexed MKV in that scope,
   including episodes hidden by language filters. Non-MKV episodes are reported and
   skipped. After all MKVs have been inspected, set a language for every unidentified
