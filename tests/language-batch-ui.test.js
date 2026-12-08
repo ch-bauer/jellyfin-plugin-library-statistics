@@ -14,6 +14,7 @@ globalThis.batchTest = {
   mkvGroupEpisodes: mkvGroupEpisodes,
   scanMkvBatch: scanMkvBatch,
   renderMkvBatchCommands: renderMkvBatchCommands,
+  mkvmergeCommand: mkvmergeCommand,
   shellQuote: shellQuote
 };
 })();`);
@@ -100,11 +101,11 @@ test('batch commands use mkvmerge track IDs and full quoted paths', () => {
             dataset: { trackId: String(id) },
             parentElement: { querySelector() { return custom; } }
         };
-        return { dataset: { path: input, outputPath: output }, querySelectorAll() { return [select]; } };
+        return { dataset: { path: input, outputDirectory: path.posix.dirname(output), outputPath: output }, querySelectorAll() { return [select]; } };
     }
     const files = [
-        file("/media/It's Show/Season 00/01.mkv", "/media/It's Show/Season 00/01.language-fixed.mkv", 2, 'de'),
-        file('/media/Series/Show/Season 00/02.mkv', '/media/Series/Show/Season 00/02.language-fixed.mkv', 5, 'ru')
+        file("/media/It's Show/Season 00/01.mkv", "/media/It's Show/Season 00/language-fixed/01.mkv", 2, 'de'),
+        file('/media/Series/Show/Season 00/02.mkv', '/media/Series/Show/Season 00/language-fixed/02.mkv', 5, 'ru')
     ];
     const panel = {
         querySelectorAll() { return files; },
@@ -115,11 +116,13 @@ test('batch commands use mkvmerge track IDs and full quoted paths', () => {
     api.renderMkvBatchCommands(panel);
     assert.equal(command.value, [
         'set -e',
-        "mkvmerge -o '/media/It'\\''s Show/Season 00/01.language-fixed.mkv' --language 2:de '/media/It'\\''s Show/Season 00/01.mkv'",
-        "mkvmerge -o '/media/Series/Show/Season 00/02.language-fixed.mkv' --language 5:ru '/media/Series/Show/Season 00/02.mkv'"
+        "mkdir -p '/media/It'\\''s Show/Season 00/language-fixed' && test ! -e '/media/It'\\''s Show/Season 00/language-fixed/01.mkv' && mkvmerge -o '/media/It'\\''s Show/Season 00/language-fixed/01.mkv' --language 2:de '/media/It'\\''s Show/Season 00/01.mkv'",
+        "mkdir -p '/media/Series/Show/Season 00/language-fixed' && test ! -e '/media/Series/Show/Season 00/language-fixed/02.mkv' && mkvmerge -o '/media/Series/Show/Season 00/language-fixed/02.mkv' --language 5:ru '/media/Series/Show/Season 00/02.mkv'"
     ].join('\n'));
     assert.equal(copy.disabled, false);
     assert.equal(progress.textContent, '2 complete commands ready.');
+    assert.equal(api.mkvmergeCommand('/media/film.mkv', '/media/language-fixed', '/media/language-fixed/film.mkv', ['--language 1:en']),
+        "mkdir -p '/media/language-fixed' && test ! -e '/media/language-fixed/film.mkv' && mkvmerge -o '/media/language-fixed/film.mkv' --language 1:en '/media/film.mkv'");
 });
 
 test('a failed file inspection keeps the full-season command unavailable', async () => {

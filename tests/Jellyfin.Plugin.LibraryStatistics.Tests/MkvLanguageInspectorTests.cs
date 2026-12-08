@@ -26,7 +26,8 @@ public sealed class MkvLanguageInspectorTests
         Assert.Equal([1, 8], result.Tracks.Select(track => track.Id));
         Assert.Equal(["Audio", "Subtitle"], result.Tracks.Select(track => track.Type));
         Assert.Equal("Main", result.Tracks[0].Name);
-        Assert.Equal(Path.Combine(Path.GetTempPath(), "film.language-fixed.mkv"), result.OutputPath);
+        Assert.Equal(Path.Combine(Path.GetTempPath(), "language-fixed"), result.OutputDirectory);
+        Assert.Equal(Path.Combine(Path.GetTempPath(), "language-fixed", "film.mkv"), result.OutputPath);
     }
 
     [Fact]

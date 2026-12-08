@@ -50,11 +50,15 @@ recommendation, discovery, Arr/Seerr or web-client modification features.
   with the full source and output paths. German, English and Russian are first in the
   language picker. The command creates a new file and is never run automatically;
   MKVToolNix must be installed in the container and the media path must be accessible.
+  The command creates a `language-fixed` subfolder beside the source MKV and writes
+  the new MKV there with the original filename. It stops if that output already exists.
 - **Scan season MKVs** and **Scan series MKVs** inspect every indexed MKV in that scope,
   including episodes hidden by language filters. Non-MKV episodes are reported and
   skipped. After all MKVs have been inspected, set a language for every unidentified
   track using the bulk audio/subtitle selectors or per-file choices, then copy the
-  full-path commands. If any file cannot be inspected, the batch command is withheld.
+  full-path commands. Each command creates its source folder's `language-fixed`
+  subfolder and keeps the original filename. If any file cannot be inspected, the
+  batch command is withheld.
 - A separate resolution-availability audit for titles without a 1080p version, with
   4K-only, 1080p-only, 720p-only, lower-quality, unknown and mixed-quality filters.
 - Closed-by-default language, resolution, series, season and collection groups, with

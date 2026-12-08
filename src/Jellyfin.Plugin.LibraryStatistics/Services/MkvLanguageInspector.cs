@@ -95,14 +95,10 @@ public static class MkvLanguageInspector
         }
 
         string directory = Path.GetDirectoryName(path) ?? string.Empty;
-        string stem = Path.GetFileNameWithoutExtension(path);
-        string outputPath = Path.Combine(directory, stem + ".language-fixed.mkv");
-        for (int index = 2; File.Exists(outputPath); index++)
-        {
-            outputPath = Path.Combine(directory, stem + ".language-fixed-" + index + ".mkv");
-        }
+        string outputDirectory = Path.Combine(directory, "language-fixed");
+        string outputPath = Path.Combine(outputDirectory, Path.GetFileName(path));
 
-        return new MkvLanguageInspection { Path = path, OutputPath = outputPath, Tracks = tracks };
+        return new MkvLanguageInspection { Path = path, OutputDirectory = outputDirectory, OutputPath = outputPath, Tracks = tracks };
     }
 }
 
@@ -110,6 +106,7 @@ public static class MkvLanguageInspector
 public sealed class MkvLanguageInspection
 {
     public string Path { get; set; } = string.Empty;
+    public string OutputDirectory { get; set; } = string.Empty;
     public string OutputPath { get; set; } = string.Empty;
     public List<MkvLanguageTrack> Tracks { get; set; } = [];
 }
