@@ -13,7 +13,7 @@
         "changelog": "Fixes MKV command copying on HTTP Jellyfin pages and scans up to three series files at a time.",
         "targetAbi": "10.11.11.0",
         "sourceUrl": "https://github.com/ch-bauer/jellyfin-plugin-library-statistics/releases/download/v1.3.0.21/library-statistics_1.3.0.21.zip",
-        "checksum": "f7aac6ca0ca65fb0495962a6bfd4c081",
+        "checksum": "2d4d8f114777f5decaaec52416bf535a",
         "timestamp": "2026-12-08T00:00:00Z"
       },
       {
